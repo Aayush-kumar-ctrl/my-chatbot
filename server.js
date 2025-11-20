@@ -1,35 +1,22 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
 import OpenAI from "openai";
 
-dotenv.config();
-
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
+// Chat endpoint
 app.post("/chat", async (req, res) => {
-  const userMessage = req.body.message;
-
   try {
-    const response = await client.chat.completions.create({
-      model: "gpt-4.1-mini",
-      messages: [
-        { role: "system", content: "You are a helpful chatbot." },
-        { role: "user", content: userMessage }
-      ]
+    const userMessage = req.body.message;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o-mini", 
+      messages: [{ role: "user", content: userMessage }],
     });
 
     res.json({ reply: response.choices[0].message.content });
-
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Something went wrong." });
   }
 });
-
-app.listen(3000, () => console.log("Chatbot API running on port 3000"));
