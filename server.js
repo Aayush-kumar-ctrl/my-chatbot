@@ -33,19 +33,18 @@ app.post("/chat", async (req, res) => {
   try {
     const userMessage = req.body.message;
 
-    const response = await openai.responses.create({
+    const response = await openai.chat.completions.create({
       model: "gpt-4o-mini",
-      input: userMessage
+      messages: [{ role: "user", content: userMessage }],
     });
 
-    const aiReply = response.output[0].content[0].text;
-
-    res.json({ reply: aiReply });
+    res.json({ reply: response.choices[0].message.content });
   } catch (error) {
-    console.error("OpenAI Error:", error);
-    res.status(500).json({ error: "Something went wrong." });
+    console.error("Error from OpenAI:", error);
+    res.status(500).json({ error: "Something went wrong on the server." });
   }
 });
+
 // Start server
 app.listen(3000, () => {
   console.log("Server running on port 3000");
